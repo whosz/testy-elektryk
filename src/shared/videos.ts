@@ -218,6 +218,50 @@ export const BUNDLED_VIDEOS: ContentVideo[] = [
     date: '2026-11-13'
   },
   {
+    id: 'BfINAhxI8Mc',
+    title: 'BHP.3. Prace na wysokości. Kwalifikowana Pierwsza Pomoc.',
+    channel: 'Krzysztof Gnyra',
+    url: 'https://www.youtube.com/watch?v=BfINAhxI8Mc',
+    category: 'BHP',
+    note: '',
+    group: 'wyklady',
+    durationMin: 0,
+    date: '2026-11-20'
+  },
+  {
+    id: 'j55YiwqbVfc',
+    title: 'BHP.4. Pierwsza Pomoc, część 2.',
+    channel: 'Krzysztof Gnyra',
+    url: 'https://www.youtube.com/watch?v=j55YiwqbVfc',
+    category: 'BHP',
+    note: '',
+    group: 'wyklady',
+    durationMin: 0,
+    date: '2026-11-27'
+  },
+  {
+    id: 'iz4uLn_wf6w',
+    title: 'MiUE.10. Maszyny elektryczne, część 1. Maszyny indukcyjne.',
+    channel: 'Krzysztof Gnyra',
+    url: 'https://www.youtube.com/watch?v=iz4uLn_wf6w',
+    category: 'MASZ',
+    note: '',
+    group: 'wyklady',
+    durationMin: 0,
+    date: '2026-11-18'
+  },
+  {
+    id: '5bnyVWamMx8',
+    title: 'MiUE.11. Maszyny elektryczne, część 2. Silniki indukcyjne.',
+    channel: 'Krzysztof Gnyra',
+    url: 'https://www.youtube.com/watch?v=5bnyVWamMx8',
+    category: 'MASZ',
+    note: '',
+    group: 'wyklady',
+    durationMin: 0,
+    date: '2026-11-25'
+  },
+  {
     id: 'zz2j6MayglM',
     title: 'cz.1 Instalacje elektryczne - kurs elektryk - Złączki instalacyjne, montaż wyłącznika RCD',
     channel: 'technik elektryk',
@@ -284,6 +328,28 @@ export const BUNDLED_VIDEOS: ContentVideo[] = [
     group: 'montaz',
     durationMin: 0,
     date: '2026-11-09'
+  },
+  {
+    id: 'wTXnlZdFAns',
+    title: 'M-EP.6. Łączniki schodowe.',
+    channel: 'Krzysztof Gnyra',
+    url: 'https://www.youtube.com/watch?v=wTXnlZdFAns',
+    category: 'Montaż instalacji',
+    note: '',
+    group: 'montaz',
+    durationMin: 0,
+    date: '2026-11-16'
+  },
+  {
+    id: 'yu874PXmna0',
+    title: 'M-EP.7. Łączniki schodowe i krzyżowe – działanie, montaż i planowanie instalacji oświetleniowej.',
+    channel: 'Krzysztof Gnyra',
+    url: 'https://www.youtube.com/watch?v=yu874PXmna0',
+    category: 'Montaż instalacji',
+    note: '',
+    group: 'montaz',
+    durationMin: 0,
+    date: '2026-11-23'
   },
 
   // Akademia Sukcesu Zawodowego — kompetencje miękkie, poza taksonomią elektryczną,
