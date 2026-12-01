@@ -71,6 +71,9 @@ export const ExamResultSchema = z.object({
 
 export const ExamsFileSchema = z.array(ExamResultSchema)
 
+/** Które materiały (wideo/PDF) użytkownik odhaczył jako obejrzane — stan lokalny, nie z content-servera. */
+export const WatchedFileSchema = z.object({ items: z.record(z.object({ watchedAt: z.string() })) })
+
 export const SettingsSchema = z.object({
   model: z.string().default('claude-sonnet-5'),
   generateDistractors: z.boolean().default(true),

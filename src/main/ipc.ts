@@ -10,7 +10,8 @@ import {
   ProgressFileSchema,
   QuestionSetSchema,
   SettingsSchema,
-  CardProgressSchema
+  CardProgressSchema,
+  WatchedFileSchema
 } from '../shared/schema'
 import type { CardProgress, ExamResult, QuestionSet, Settings } from '../shared/types'
 import { extractText } from './import/extract'
@@ -23,6 +24,7 @@ const setFile = (id: string): string => pathIn('sets', `${id}.json`)
 const progressFile = (): string => pathIn('progress.json')
 const examsFile = (): string => pathIn('exams.json')
 const settingsFile = (): string => pathIn('settings.json')
+const watchedFile = (): string => pathIn('watched.json')
 const contentFile = (): string => pathIn('content.json')
 const imageFile = (name: string): string => pathIn('images', name.replace(/[^a-zA-Z0-9._/-]/g, '_'))
 
@@ -106,6 +108,14 @@ export function registerIpc(): void {
     writeJson(progressFile(), file)
   })
 
+  handle('watched:getAll', Empty, () => readJson(watchedFile(), WatchedFileSchema, { items: {} }).items)
+  handle('watched:set', z.object({ id: z.string().min(1), watched: z.boolean() }), ({ id, watched }) => {
+    const file = readJson(watchedFile(), WatchedFileSchema, { items: {} })
+    if (watched) file.items[id] = { watchedAt: new Date().toISOString() }
+    else delete file.items[id]
+    writeJson(watchedFile(), file)
+  })
+
   handle('exams:list', Empty, () => readJson(examsFile(), ExamsFileSchema, []))
   handle('exams:add', ExamResultSchema, (result: ExamResult) => {
     const all = readJson(examsFile(), ExamsFileSchema, [])
@@ -175,7 +185,8 @@ export function registerIpc(): void {
       sets: listFiles('sets').map((f) => loadSet(f.replace(/\.json$/, ''))),
       progress: readJson(progressFile(), ProgressFileSchema, { cards: {} }),
       exams: readJson(examsFile(), ExamsFileSchema, []),
-      settings: loadSettings()
+      settings: loadSettings(),
+      watched: readJson(watchedFile(), WatchedFileSchema, { items: {} })
     })
     return res.filePath
   })
@@ -191,13 +202,15 @@ export function registerIpc(): void {
         sets: z.array(QuestionSetSchema),
         progress: ProgressFileSchema,
         exams: ExamsFileSchema,
-        settings: SettingsSchema
+        settings: SettingsSchema,
+        watched: WatchedFileSchema.default({ items: {} })
       })
       .parse(JSON.parse(readFileSync(res.filePaths[0], 'utf8')))
     for (const set of data.sets) writeJson(setFile(set.id), set)
     writeJson(progressFile(), data.progress)
     writeJson(examsFile(), data.exams)
     writeJson(settingsFile(), data.settings)
+    writeJson(watchedFile(), data.watched)
     return true
   })
 

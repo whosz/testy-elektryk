@@ -24,6 +24,10 @@ export const api = {
     list: () => invoke<ExamResult[]>('exams:list'),
     add: (result: ExamResult) => invoke<void>('exams:add', result)
   },
+  watched: {
+    getAll: () => invoke<Record<string, { watchedAt: string }>>('watched:getAll'),
+    set: (id: string, watched: boolean) => invoke<void>('watched:set', { id, watched })
+  },
   importer: {
     pickFile: () => invoke<{ path: string; name: string } | null>('importer:pickFile'),
     extract: (path: string) => invoke<string>('importer:extract', { path }),

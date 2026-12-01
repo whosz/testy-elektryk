@@ -16,6 +16,8 @@ interface State {
   questions: Question[]
   progress: Record<string, CardProgress>
   exams: ExamResult[]
+  /** Materiały (wideo/PDF) odhaczone jako obejrzane — stan lokalny, nie wysyłany na content-server. */
+  watched: Record<string, { watchedAt: string }>
   settings: Settings
   loading: boolean
   /** Materiały pobrane z serwera; przed pierwszą aktualizacją to wersja wbudowana. */
@@ -35,6 +37,7 @@ interface State {
   addExam: (result: ExamResult) => Promise<void>
   /** Jedna odpowiedź: statystyki + pula błędów zawsze, SM-2 tylko poza egzaminem. */
   answer: (questionId: string, correct: boolean, opts?: { grade?: Grade; schedule?: boolean }) => Promise<void>
+  setWatched: (id: string, watched: boolean) => Promise<void>
 }
 
 export const useStore = create<State>((set, get) => ({
@@ -42,6 +45,7 @@ export const useStore = create<State>((set, get) => ({
   questions: [],
   progress: {},
   exams: [],
+  watched: {},
   settings: DEFAULT_SETTINGS,
   loading: true,
   contentVersion: BUNDLED_CONTENT_VERSION,
@@ -55,10 +59,11 @@ export const useStore = create<State>((set, get) => ({
   },
 
   refresh: async () => {
-    const [sets, progress, exams, settings, content] = await Promise.all([
+    const [sets, progress, exams, watched, settings, content] = await Promise.all([
       api.sets.list(),
       api.progress.getAll(),
       api.exams.list(),
+      api.watched.getAll(),
       api.settings.get(),
       api.content.get()
     ])
@@ -67,6 +72,7 @@ export const useStore = create<State>((set, get) => ({
       sets,
       progress,
       exams,
+      watched,
       settings,
       questions: full.flatMap((s) => s.questions),
       loading: false,
@@ -136,5 +142,13 @@ export const useStore = create<State>((set, get) => ({
 
     set({ progress: { ...progress, [questionId]: card } })
     await api.progress.upsert([card])
+  },
+
+  setWatched: async (id, watched) => {
+    const next = { ...get().watched }
+    if (watched) next[id] = { watchedAt: new Date().toISOString() }
+    else delete next[id]
+    set({ watched: next })
+    await api.watched.set(id, watched)
   }
 }))

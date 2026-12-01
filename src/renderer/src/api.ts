@@ -5,7 +5,8 @@ import {
   ExamsFileSchema,
   ProgressFileSchema,
   QuestionSetSchema,
-  SettingsSchema
+  SettingsSchema,
+  WatchedFileSchema
 } from '@shared/schema'
 import type { CardProgress, ExamResult, ImportDraft, QuestionSet, Settings } from '@shared/types'
 import type { Api } from '../../preload'
@@ -163,6 +164,16 @@ const mobileApi: Api = {
     }
   },
 
+  watched: {
+    getAll: async () => WatchedFileSchema.parse(await readFile('watched.json', { items: {} })).items,
+    set: async (id, watched) => {
+      const file = WatchedFileSchema.parse(await readFile('watched.json', { items: {} }))
+      if (watched) file.items[id] = { watchedAt: new Date().toISOString() }
+      else delete file.items[id]
+      await writeFile('watched.json', file)
+    }
+  },
+
   settings: {
     get: loadSettings,
     set: async (patch) => {
@@ -240,7 +251,8 @@ const mobileApi: Api = {
           sets,
           progress: await readFile('progress.json', { cards: {} }),
           exams: await readFile('exams.json', []),
-          settings: await loadSettings()
+          settings: await loadSettings(),
+          watched: await readFile('watched.json', { items: {} })
         },
         null,
         2
@@ -261,6 +273,7 @@ const mobileApi: Api = {
         progress: unknown
         exams: unknown
         settings: unknown
+        watched?: unknown
       }
       for (const raw of parsed.sets) {
         const set = QuestionSetSchema.parse(raw)
@@ -269,6 +282,7 @@ const mobileApi: Api = {
       await writeFile('progress.json', ProgressFileSchema.parse(parsed.progress))
       await writeFile('exams.json', ExamsFileSchema.parse(parsed.exams))
       await writeFile('settings.json', SettingsSchema.parse(parsed.settings))
+      await writeFile('watched.json', WatchedFileSchema.parse(parsed.watched ?? { items: {} }))
       return true
     }
   },

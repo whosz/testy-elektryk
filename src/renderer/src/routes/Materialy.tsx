@@ -4,6 +4,8 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Label } from '@/components/ui/label'
 import { useStore } from '@/store'
 import { joinUrl } from '@/updates'
 import { categoryName } from '@shared/categories'
@@ -86,6 +88,9 @@ function formatDate(date: string): string {
 function VideoCard({ video }: { video: ContentVideo }): React.JSX.Element {
   // odtwarzacz wczytuje się dopiero po kliknięciu, więc samo wejście na ekran nic nie pobiera
   const [playing, setPlaying] = useState(false)
+  const isWatched = useStore((s) => Boolean(s.watched[video.id]))
+  const setWatched = useStore((s) => s.setWatched)
+  const checkboxId = `watched-${video.id}`
 
   return (
     <Card>
@@ -104,6 +109,16 @@ function VideoCard({ video }: { video: ContentVideo }): React.JSX.Element {
       </CardHeader>
       <CardContent className="space-y-3">
         {video.note && <p className="text-sm text-muted-foreground">{video.note}</p>}
+        <div className="flex items-center gap-2">
+          <Checkbox
+            id={checkboxId}
+            checked={isWatched}
+            onCheckedChange={(checked) => void setWatched(video.id, checked === true)}
+          />
+          <Label htmlFor={checkboxId} className="font-normal text-muted-foreground">
+            Obejrzane
+          </Label>
+        </div>
 
         {playing ? (
           <div className="aspect-video w-full overflow-hidden rounded-md border">
@@ -135,6 +150,10 @@ function VideoCard({ video }: { video: ContentVideo }): React.JSX.Element {
 function PdfCard({ pdf, baseUrl }: { pdf: ContentPdf; baseUrl: string }): React.JSX.Element {
   // pdf.url to ścieżka względem content-servera (jak rysunki), nie gotowy link jak w wideo
   const href = joinUrl(baseUrl, pdf.url)
+  const isWatched = useStore((s) => Boolean(s.watched[pdf.id]))
+  const setWatched = useStore((s) => s.setWatched)
+  const checkboxId = `watched-${pdf.id}`
+
   return (
     <Card>
       <CardHeader>
@@ -150,6 +169,16 @@ function PdfCard({ pdf, baseUrl }: { pdf: ContentPdf; baseUrl: string }): React.
       </CardHeader>
       <CardContent className="space-y-3">
         {pdf.note && <p className="text-sm text-muted-foreground">{pdf.note}</p>}
+        <div className="flex items-center gap-2">
+          <Checkbox
+            id={checkboxId}
+            checked={isWatched}
+            onCheckedChange={(checked) => void setWatched(pdf.id, checked === true)}
+          />
+          <Label htmlFor={checkboxId} className="font-normal text-muted-foreground">
+            Obejrzane
+          </Label>
+        </div>
         <Button asChild>
           <a href={href} target="_blank" rel="noreferrer">
             <FileText className="size-4" /> Otwórz PDF
